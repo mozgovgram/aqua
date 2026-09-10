@@ -1,0 +1,486 @@
+/* =====================================================
+   ️ ДАННЫЕ ДЛЯ 4 МОДАЛЬНЫХ ОКОН
+   Меняй здесь текст, фото и иконки для каждого блока!
+===================================================== */
+const benefitsData = {
+    home: {
+        icon: "",
+        title: "Для дома под ключ",
+        heading: "Монтаж и настройка",
+        image: "images/hero.png",
+        desc: "Профессиональная установка системы обратного осмоса в вашем доме или квартире. Наши специалисты приедут в удобное время и всё сделают под ключ.",
+        features: [
+            { icon: "✓", title: "Бесплатный выезд", desc: "Мастер приедет без доплат" },
+            { icon: "✓", title: "Монтаж за 1-2 часа", desc: "Быстрая установка без грязи" },
+            { icon: "✓", title: "Обучение пользованию", desc: "Расскажем как ухаживать" },
+            { icon: "✓", title: "Гарантия 2 года", desc: "На работу и оборудование" }
+        ],
+        actionText: "Выбрать систему",
+        actionScreen: "catalog"
+    },
+    replace: {
+        icon: "↻",
+        title: "Быстрая замена",
+        heading: "Картриджи и фильтры",
+        image: "images/hero.png",
+        desc: "Регулярная замена расходных материалов для максимальной эффективности очистки. Оригинальные картриджи и быстрое сервисное обслуживание.",
+        features: [
+            { icon: "↻", title: "Замена за 15 минут", desc: "Быстро и без инструментов" },
+            { icon: "↻", title: "Оригинальные картриджи", desc: "Только сертифицированные" },
+            { icon: "↻", title: "Сервисное обслуживание", desc: "Плановая замена по графику" },
+            { icon: "↻", title: "Напоминания о замене", desc: "Не забудете про обслуживание" }
+        ],
+        actionText: "Заказать картриджи",
+        actionScreen: "catalog"
+    },
+    water: {
+        icon: "◈",
+        title: "Чистая вода",
+        heading: "До 99% очистки",
+        image: "images/hero.png",
+        desc: "Система обратного осмоса удаляет вредные примеси, бактерии и тяжёлые металлы. Кристально чистая и безопасная вода для всей семьи.",
+        features: [
+            { icon: "◈", title: "Удаление хлора", desc: "Без запаха и привкуса" },
+            { icon: "◈", title: "Тяжёлые металлы", desc: "Свинец, ртуть, мышьяк" },
+            { icon: "◈", title: "Бактерии и вирусы", desc: "99.9% микробиологии" },
+            { icon: "◈", title: "Минерализация", desc: "Полезные минералы в воде" }
+        ],
+        actionText: "Подобрать систему",
+        actionScreen: "quiz"
+    },
+    guarantee: {
+        icon: "✓",
+        title: "Гарантия",
+        heading: "Сервис и поддержка",
+        image: "images/hero.png",
+        desc: "Полная гарантия на оборудование и постпродажное обслуживание. Мы всегда на связи и готовы помочь с любым вопросом.",
+        features: [
+            { icon: "✓", title: "Гарантия 2 года", desc: "На всё оборудование" },
+            { icon: "✓", title: "Поддержка 24/7", desc: "Всегда на связи" },
+            { icon: "✓", title: "Бесплатный сервис", desc: "В течение гарантийного срока" },
+            { icon: "✓", title: "Запасные части", desc: "Всегда в наличии на складе" }
+        ],
+        actionText: "Мои заказы",
+        actionScreen: "profile"
+    }
+};
+
+let currentBenefit = null;
+let previousScreen = "home";
+
+/* =====================================================
+   TELEGRAM
+===================================================== */
+const tg = window.Telegram.WebApp || null;
+if (tg) { tg.ready(); }
+
+/* =====================================================
+   CART ICON
+===================================================== */
+const CART_ICON = '<svg viewBox="0 0 24 24"><path d="M3 4h2l2.1 10.1a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 1.9-1.4L21 8H6"></path><circle cx="9" cy="20" r="1.2"></circle><circle cx="18" cy="20" r="1.2"></circle></svg>';
+
+/* =====================================================
+   PRODUCTS
+===================================================== */
+const products = [
+    { id: 1, name: "AquaPure 5 Стандарт", stages: 5, price: 16490, productivity: 200, tank: 8, image: "images/Teal.png", desc: "Надёжная система 5 ступеней для семьи 2–3 человека.", rating: 4.8, reviews: 89, tag: "Стандарт" },
+    { id: 2, name: "AquaPure 6 Премиум", stages: 6, price: 18990, productivity: 280, tank: 12, image: "images/88.png", desc: "Система премиум-класса для семьи 3–5 человек.", rating: 4.9, reviews: 126, tag: "Хит продаж" },
+    { id: 3, name: "AquaPure 7 Люкс", stages: 7, price: 17990, productivity: 300, tank: 12, image: "images/99.png", desc: "Топовая 7-ступенчатая система с минерализатором.", rating: 5, reviews: 64, tag: "Premium" }
+];
+
+/* =====================================================
+   STATE
+===================================================== */
+let cart = [];
+let lastScreen = "home";
+
+try {
+    cart = JSON.parse(localStorage.getItem("aquapure_cart") || "[]");
+} catch(e) {
+    cart = [];
+}
+
+/* =====================================================
+   START APP (промо-экран)
+===================================================== */
+function startApp() {
+    if (tg && tg.HapticFeedback) {
+        tg.HapticFeedback.impactOccurred("medium");
+    }
+    if (tg) { tg.expand(); }
+    const promo = document.getElementById("screen-promo");
+    if (promo) {
+        promo.style.transition = "opacity 0.5s, transform 0.5s";
+        promo.style.opacity = "0";
+        promo.style.transform = "scale(1.1)";
+        setTimeout(function() {
+            promo.classList.remove("active");
+            promo.style.display = "none";
+            showScreen("home");
+        }, 500);
+    }
+}
+
+/* =====================================================
+   NAVIGATION
+===================================================== */
+function showScreen(name) {
+    const target = document.getElementById("screen-" + name);
+    if (!target) return;
+
+    if (name !== "product" && name !== "benefit") {
+        lastScreen = name;
+    }
+
+    document.querySelectorAll(".screen").forEach(function(screen) {
+        screen.classList.remove("active");
+    });
+
+    target.classList.add("active");
+
+    document.querySelectorAll(".nav-item").forEach(function(item) {
+        if (item.dataset.screen === name) {
+            item.classList.add("active");
+        } else {
+            item.classList.remove("active");
+        }
+    });
+
+    if (name === "home") renderPopular();
+    if (name === "catalog") renderCatalog("all");
+    if (name === "cart") renderCart();
+
+    updateBadge();
+    window.scrollTo({ top: 0 });
+}
+
+/* =====================================================
+   BENEFIT MODAL (модальные окна для 4 блоков)
+===================================================== */
+function openBenefit(key) {
+    const data = benefitsData[key];
+    if (!data) return;
+
+    currentBenefit = data;
+    previousScreen = lastScreen;
+
+    document.getElementById("benefit-title").textContent = data.title;
+    document.getElementById("benefit-icon").textContent = data.icon;
+    document.getElementById("benefit-heading").textContent = data.heading;
+    document.getElementById("benefit-desc").textContent = data.desc;
+
+    const imageEl = document.getElementById("benefit-image");
+    if (data.image) {
+        imageEl.style.backgroundImage = 'url("' + data.image + '")';
+        imageEl.style.display = "block";
+    } else {
+        imageEl.style.display = "none";
+    }
+
+    const featuresEl = document.getElementById("benefit-features");
+    let featuresHTML = "";
+    for (var i = 0; i < data.features.length; i++) {
+        var f = data.features[i];
+        featuresHTML += '<div class="benefit-feature">' +
+            '<span class="feature-icon">' + f.icon + '</span>' +
+            '<div><strong>' + f.title + '</strong><small>' + f.desc + '</small></div>' +
+            '</div>';
+    }
+    featuresEl.innerHTML = featuresHTML;
+
+    document.getElementById("benefit-action-btn").innerHTML = data.actionText + '<span>→</span>';
+    document.getElementById("benefit-action-btn").onclick = function() {
+        showScreen(data.actionScreen);
+    };
+
+    showScreen("benefit");
+}
+
+function goBackFromBenefit() {
+    showScreen(previousScreen || "home");
+}
+
+function benefitAction() {
+    if (currentBenefit && currentBenefit.actionScreen) {
+        showScreen(currentBenefit.actionScreen);
+    }
+}
+
+/* =====================================================
+   HELPERS
+===================================================== */
+function money(num) {
+    return Number(num).toLocaleString("ru-RU") + " грн";
+}
+
+function productById(id) {
+    for (var i = 0; i < products.length; i++) {
+        if (products[i].id === Number(id)) return products[i];
+    }
+    return null;
+}
+
+/* =====================================================
+   POPULAR
+===================================================== */
+function renderPopular() {
+    var container = document.getElementById("popular-products");
+    if (!container) return;
+
+    var html = "";
+    for (var i = 0; i < products.length; i++) {
+        var p = products[i];
+        html += '<article class="product-card cyber" onclick="openProduct(' + p.id + ')">' +
+            '<div class="product-media"><img src="' + p.image + '" alt="' + p.name + '"></div>' +
+            '<div class="product-body"><span class="tag">' + p.tag + '</span>' +
+            '<h3>' + p.name + '</h3>' +
+            '<div class="spec-line">' + p.stages + ' ступеней · ' + p.productivity + ' л/сут</div>' +
+            '<div class="product-foot"><strong class="price">' + money(p.price) + '</strong>' +
+            '<button class="mini-add" onclick="event.stopPropagation(); addToCart(' + p.id + ')">+</button></div></div></article>';
+    }
+    container.innerHTML = html;
+}
+
+/* =====================================================
+   CATALOG
+===================================================== */
+function renderCatalog(filter) {
+    var list = document.getElementById("catalog-list");
+    if (!list) return;
+
+    var filtered = products;
+    if (filter !== "all") {
+        filtered = [];
+        for (var i = 0; i < products.length; i++) {
+            if (String(products[i].stages) === String(filter)) {
+                filtered.push(products[i]);
+            }
+        }
+    }
+
+    var html = "";
+    for (var i = 0; i < filtered.length; i++) {
+        var p = filtered[i];
+        html += '<article class="catalog-row cyber" onclick="openProduct(' + p.id + ')">' +
+            '<div class="product-media"><img src="' + p.image + '" alt="' + p.name + '"></div>' +
+            '<div><span class="tag">' + p.tag + '</span><h3>' + p.name + '</h3>' +
+            '<p>' + p.stages + ' ступеней · ' + p.productivity + ' л/сут<br>Бак ' + p.tank + ' л</p>' +
+            '<div class="price">' + money(p.price) + '</div></div></article>';
+    }
+    list.innerHTML = html;
+}
+
+/* =====================================================
+   PRODUCT
+===================================================== */
+function openProduct(id) {
+    var product = productById(id);
+    if (!product) return;
+
+    var detail = document.getElementById("product-detail");
+    detail.innerHTML = '<article class="detail-card cyber">' +
+        '<div class="detail-image"><img src="' + product.image + '" alt="' + product.name + '"></div>' +
+        '<div class="detail-content"><span class="tag">' + product.tag + '</span>' +
+        '<h1>' + product.name + '</h1>' +
+        '<div class="rating">★ ' + product.rating + ' · ' + product.reviews + ' отзывов</div>' +
+        '<div class="specs-grid">' +
+        '<div class="spec-box"><b>' + product.productivity + '</b><small>л/сутки</small></div>' +
+        '<div class="spec-box"><b>' + product.tank + ' л</b><small>бак</small></div>' +
+        '<div class="spec-box"><b>' + product.stages + '</b><small>ступеней</small></div></div>' +
+        '<p class="detail-desc">' + product.desc + '</p>' +
+        '<div class="detail-bottom"><strong class="detail-price">' + money(product.price) + '</strong>' +
+        '<button class="primary-btn" onclick="addToCart(' + product.id + '); showScreen(\'cart\');">В корзину <span>→</span></button></div></div></article>';
+
+    document.querySelectorAll(".screen").forEach(function(s) { s.classList.remove("active"); });
+    document.getElementById("screen-product").classList.add("active");
+    document.querySelectorAll(".nav-item").forEach(function(i) { i.classList.remove("active"); });
+    window.scrollTo({ top: 0 });
+}
+
+function goBackFromProduct() {
+    showScreen(lastScreen || "catalog");
+}
+
+/* =====================================================
+   CART
+===================================================== */
+function addToCart(id) {
+    id = Number(id);
+    var found = false;
+    for (var i = 0; i < cart.length; i++) {
+        if (cart[i].id === id) {
+            cart[i].qty++;
+            found = true;
+            break;
+        }
+    }
+    if (!found) {
+        cart.push({ id: id, qty: 1 });
+    }
+    saveCart();
+    updateBadge();
+    if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
+}
+
+function changeQty(id, delta) {
+    id = Number(id);
+    for (var i = 0; i < cart.length; i++) {
+        if (cart[i].id === id) {
+            cart[i].qty += delta;
+            if (cart[i].qty <= 0) {
+                cart.splice(i, 1);
+            }
+            break;
+        }
+    }
+    saveCart();
+    renderCart();
+    updateBadge();
+}
+
+function clearCart() {
+    cart = [];
+    saveCart();
+    renderCart();
+    updateBadge();
+}
+
+function saveCart() {
+    try {
+        localStorage.setItem("aquapure_cart", JSON.stringify(cart));
+    } catch(e) {}
+}
+
+function updateBadge() {
+    var badge = document.getElementById("cart-count");
+    if (!badge) return;
+    var count = 0;
+    for (var i = 0; i < cart.length; i++) {
+        count += cart[i].qty;
+    }
+    badge.textContent = count;
+}
+
+function renderCart() {
+    var container = document.getElementById("cart-content");
+    if (!container) return;
+
+    if (cart.length === 0) {
+        container.innerHTML = '<div class="cart-empty"><div class="empty-icon"></div>' +
+            '<h3>Корзина пуста</h3><p>Добавьте систему</p>' +
+            '<button class="primary-btn" onclick="showScreen(\'catalog\')">Каталог <span>→</span></button></div>';
+        return;
+    }
+
+    var total = 0;
+    var qty = 0;
+    var rows = "";
+
+    for (var i = 0; i < cart.length; i++) {
+        var item = cart[i];
+        var product = productById(item.id);
+        if (!product) continue;
+
+        total += product.price * item.qty;
+        qty += item.qty;
+
+        rows += '<article class="cart-row cyber"><div class="cart-thumb"><img src="' + product.image + '"></div>' +
+            '<div><h3>' + product.name + '</h3><div class="item-price">' + money(product.price) + '</div>' +
+            '<div class="qty"><button onclick="changeQty(' + product.id + ', -1)">−</button>' +
+            '<span>' + item.qty + '</span><button onclick="changeQty(' + product.id + ', 1)">+</button></div></div>' +
+            '<strong class="price">' + money(product.price * item.qty) + '</strong></article>';
+    }
+
+    container.innerHTML = '<div class="cart-list">' + rows + '</div>' +
+        '<div class="cart-total cyber"><div class="total-row"><span>Товары: ' + qty + '</span><span>' + money(total) + '</span></div>' +
+        '<div class="total-row"><span>Доставка</span><span style="color:var(--success)">Бесплатно</span></div>' +
+        '<div class="total-row final"><span>Итого</span><strong>' + money(total) + '</strong></div>' +
+        '<button class="primary-btn wide" onclick="checkout()">Оформить заказ <span>→</span></button></div>';
+}
+
+function checkout() {
+    if (cart.length === 0) return;
+    if (tg) {
+        tg.sendData(JSON.stringify({ action: "order", cart: cart }));
+        tg.close();
+    } else {
+        alert("Заказ: " + JSON.stringify(cart));
+    }
+}
+
+/* =====================================================
+   QUIZ
+===================================================== */
+var quiz = { purpose: "home", people: "3-4", water: "medium" };
+
+document.querySelectorAll(".option").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+        var group = this.dataset.group;
+        var value = this.dataset.value;
+        quiz[group] = value;
+
+        document.querySelectorAll('.option[data-group="' + group + '"]').forEach(function(b) {
+            b.classList.remove("active");
+        });
+        this.classList.add("active");
+    });
+});
+
+function finishQuiz() {
+    var product;
+    if (quiz.purpose === "commercial" || quiz.people === "5+") {
+        product = products[2];
+    } else if (quiz.water === "bad") {
+        product = products[1];
+    } else if (quiz.people === "1-2") {
+        product = products[0];
+    } else {
+        product = products[1];
+    }
+    openProduct(product.id);
+}
+
+/* =====================================================
+   CATALOG FILTERS
+===================================================== */
+document.querySelectorAll("#catalog-tabs button").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+        document.querySelectorAll("#catalog-tabs button").forEach(function(b) {
+            b.classList.remove("active");
+        });
+        this.classList.add("active");
+        renderCatalog(this.dataset.filter);
+    });
+});
+
+/* =====================================================
+   NAV BUTTONS
+===================================================== */
+document.querySelectorAll(".nav-item").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+        showScreen(this.dataset.screen);
+    });
+});
+
+/* =====================================================
+   CART ICONS
+===================================================== */
+["cart-icon", "catalog-cart-icon", "nav-cart-icon"].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.innerHTML = CART_ICON;
+});
+
+/* =====================================================
+   PROFILE
+===================================================== */
+var tgUser = tg ? tg.initDataUnsafe?.user : null;
+if (tgUser) {
+    var nameEl = document.getElementById("profile-name");
+    if (nameEl) nameEl.textContent = tgUser.first_name || "Пользователь";
+}
+
+/* =====================================================
+   INIT
+===================================================== */
+renderPopular();
+updateBadge();

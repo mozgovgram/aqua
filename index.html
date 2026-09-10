@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WaterOSMOS — Чистая вода в Днепре</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- =====================================================
+     FULLSCREEN PROMO (нулевой экран)
+===================================================== -->
+<section id="screen-promo" class="screen promo-screen active">
+    <div class="promo-bg"></div>
+    <div class="promo-overlay"></div>
+    <div class="promo-content">
+        <div class="promo-logo">
+            <svg viewBox="0 0 24 24" width="48" height="48">
+                <path d="M12 2.5C12 2.5 5.5 10 5.5 14.8A6.5 6.5 0 0 0 18.5 14.8C18.5 10 12 2.5 12 2.5Z" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            </svg>
+            <span>WATER OSMOS</span>
+        </div>
+        <h1>Чистая вода в Днепре<br><span>без предоплат и хлопот</span></h1>
+        <p>Идеальный напор даже на высоких этажах.<br><strong>Привезем · Установим · Расчет по факту</strong></p>
+        <div class="promo-start-wrapper">
+            <button class="primary-btn promo-start-btn" onclick="startApp()" type="button">
+                Начать подбор системы<span>→</span>
+            </button>
+            <small class="promo-hint">Монтаж под ключ за 1.5 часа</small>
+        </div>
+    </div>
+</section>
+
+<div class="app-shell">
+    <div class="ambient ambient-a"></div>
+    <div class="ambient ambient-b"></div>
+
+    <main id="app">
+
+        <!-- HEADER -->
+        <header class="topbar">
+            <button class="brand" onclick="showScreen('home')" type="button">
+                <div class="brand-mark">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 2.5C12 2.5 5.5 10 5.5 14.8A6.5 6.5 0 0 0 18.5 14.8C18.5 10 12 2.5 12 2.5Z"></path>
+                        <path d="M9.5 16.2C10.2 17.4 11 17.9 12.5 18"></path>
+                    </svg>
+                </div>
+                <div class="brand-copy">
+                    <strong>WaterOSMOS</strong>
+                    <small>ДНЕПР · СЕРВИС ПОД КЛЮЧ</small>
+                </div>
+            </button>
+            <button class="icon-btn cart-trigger" onclick="showScreen('cart')" type="button" aria-label="Корзина">
+                <span id="cart-icon"></span>
+                <b id="cart-count">0</b>
+            </button>
+        </header>
+
+        <!-- =====================================================
+             HOME
+        ====================================================== -->
+        <section id="screen-home" class="screen active">
+            <div class="eyebrow">WaterOSMOS · ДНЕПР</div>
+
+            <section class="hero cyber">
+                <div class="hero-bg"></div>
+                <div class="hero-overlay"></div>
+                <div class="hero-copy">
+                    <h1>Забудьте про накипь<span> и бутыли</span></h1>
+                    <p>Системы с помпой высокого давления для квартир Днепра. Бесплатный монтаж и никакой предоплаты.</p>
+                </div>
+                <div class="hero-action">
+                    
+                    <button class="primary-btn" onclick="showScreen('quiz')" type="button">
+                        Подобрать систему<span>→</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- 4 КЛИКАБЕЛЬНЫХ БЛОКА -->
+            <div class="benefit-grid">
+                <div class="benefit benefit-clickable" onclick="openBenefit('home')" type="button">
+                    <div class="benefit-icon">⌂</div>
+                    <div><strong>Монтаж 0 грн</strong><small>Под ключ в Днепре</small></div>
+                </div>
+                <div class="benefit benefit-clickable" onclick="openBenefit('replace')" type="button">
+                    <div class="benefit-icon">⚡</div>
+                    <div><strong>Помпа в комплекте</strong><small>Для верхних этажей</small></div>
+                </div>
+                <div class="benefit benefit-clickable" onclick="openBenefit('water')" type="button">
+                    <div class="benefit-icon">◈</div>
+                    <div><strong>Без накипи</strong><small>Очистка на 99%</small></div>
+                </div>
+                <div class="benefit benefit-clickable" onclick="openBenefit('guarantee')" type="button">
+                    <div class="benefit-icon">✓</div>
+                    <div><strong>Оплата по факту</strong><small>Без предоплат</small></div>
+                </div>
+            </div>
+
+            <!-- POPULAR -->
+            <div class="section-head">
+                <div>
+                    <div class="section-kicker">РЕКОМЕНДУЕМ В ДНЕПРЕ</div>
+                    <h2>Популярные системы</h2>
+                </div>
+                <button class="text-btn" onclick="showScreen('catalog')" type="button">Все →</button>
+            </div>
+            <div id="popular-products" class="product-scroller"></div>
+
+            <!-- TRUST -->
+            <div class="trust-strip">
+                <div><span>01</span><strong>Оплата мастеру</strong><small>Только после проверки воды</small></div>
+                <div><span>02</span><strong>Свой склад</strong><small>Все комплектующие в Днепре</small></div>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             BENEFIT MODAL
+        ====================================================== -->
+        <section id="screen-benefit" class="screen">
+            <div class="page-head">
+                <button class="back-btn" onclick="goBackFromBenefit()" type="button">←</button>
+                <div><small>WaterOSMOS</small><h2 id="benefit-title">Заголовок</h2></div>
+            </div>
+            <div class="benefit-detail-card cyber">
+                <div class="benefit-detail-image" id="benefit-image"></div>
+                <div class="benefit-detail-header">
+                    <div class="benefit-detail-icon" id="benefit-icon">⌂</div>
+                    <h1 id="benefit-heading">Заголовок блока</h1>
+                </div>
+                <p class="benefit-detail-desc" id="benefit-desc">Описание блока...</p>
+                <div class="benefit-features" id="benefit-features"></div>
+                <button class="primary-btn wide" id="benefit-action-btn" onclick="benefitAction()" type="button">
+                    Действие<span>→</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             CATALOG (ИСПРАВЛЕННЫЙ БЕЗ ДУБЛЯ КОРЗИНЫ)
+====================================================== -->
+        <section id="screen-catalog" class="screen">
+            <div class="page-head">
+                <div><small>WaterOSMOS</small><h2>Каталог систем</h2></div>
+            </div>
+            <div id="catalog-tabs" class="segmented">
+                <button class="active" data-filter="all" type="button">Все модели</button>
+                <button data-filter="5" type="button">5 ступеней</button>
+                <button data-filter="6" type="button">6 ступеней (Минерал)</button>
+                <button data-filter="7" type="button">7 ступеней (Люкс)</button>
+            </div>
+            <div id="catalog-list" class="catalog-list"></div>
+        </section>
+
+        <!-- =====================================================
+             QUIZ
+        ====================================================== -->
+        <section id="screen-quiz" class="screen">
+            <div class="page-head">
+                <div><small>WaterOSMOS</small><h2>Быстрый подбор</h2></div>
+            </div>
+            <div class="quiz-card cyber">
+                <div class="round-icon">💧</div>
+                <div class="quiz-intro">
+                    <h1>Подберем систему <span>под ваш район</span></h1>
+                    <p>Ответьте на 3 вопроса, чтобы узнать оптимальную комплектацию для вашего дома.</p>
+                </div>
+                <div class="quiz-step">
+                    <label><span>01</span>Район и этаж в Днепре</label>
+                    <div class="option-grid two">
+                        <button class="option active" data-group="floor" data-value="high" type="button">
+                            <b>Высокий этаж (4+)</b><small>Победа, Тополь, Левый</small>
+                        </button>
+                        <button class="option" data-group="floor" data-value="low" type="button">
+                            <b>Частный дом / 1-3 этаж</b><small>Стабильный напор</small>
+                        </button>
+                    </div>
+                </div>
+                <div class="quiz-step">
+                    <label><span>02</span>Сколько человек в семье?</label>
+                    <div class="option-grid three">
+                        <button class="option" data-group="people" data-value="1-2" type="button">1–2</button>
+                        <button class="option active" data-group="people" data-value="3-4" type="button">3–4</button>
+                        <button class="option" data-group="people" data-value="5+" type="button">5+</button>
+                    </div>
+                </div>
+                <div class="quiz-step">
+                    <label><span>03</span>Нужна ли минерализация воды?</label>
+                    <div class="option-grid two">
+                        <button class="option active" data-group="mineral" data-value="yes" type="button">
+                            <b>Да, с минералами</b><small>Для питья и детей</small>
+                        </button>
+                        <button class="option" data-group="mineral" data-value="no" type="button">
+                            <b>Базовая очистка</b><small>Для готовки и чайника</small>
+                        </button>
+                    </div>
+                </div>
+                <div class="quiz-notes">
+                    <span>✓ Включает бесплатный замер напора мастером</span>
+                    <span>✓ Оплата строго после установки</span>
+                </div>
+                <button class="primary-btn wide" onclick="finishQuiz()" type="button">
+                    Показать рекомендацию<span>→</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             PRODUCT
+        ====================================================== -->
+        <section id="screen-product" class="screen">
+            <div class="page-head">
+                <button class="back-btn" onclick="goBackFromProduct()" type="button">←</button>
+                <div><small>WaterOSMOS</small><h2>Детали системы</h2></div>
+            </div>
+            <div id="product-detail"></div>
+        </section>
+
+        <!-- =====================================================
+             CART
+        ====================================================== -->
+        <section id="screen-cart" class="screen">
+            <div class="page-head">
+                <div><small>WaterOSMOS</small><h2>Заказ установки</h2></div>
+                <button class="clear-btn" onclick="clearCart()" type="button">Очистить</button>
+            </div>
+            <div id="cart-content"></div>
+        </section>
+
+        <!-- =====================================================
+             ЕДИНЫЙ ЛИЧНЫЙ КАБИНЕТ
+        ====================================================== -->
+        <section id="screen-cabinet" class="screen">
+            <div class="page-head">
+                <div><small>WaterOSMOS</small><h2>Личный Кабинет</h2></div>
+            </div>
+
+            <!-- ПРОФИЛЬ ПОЛЬЗОВАТЕЛЯ -->
+            <div class="profile-card">
+                <div class="profile-avatar">◎</div>
+                <h2 id="profile-name">Пользователь</h2>
+                <p id="profile-status-desc">Клиент WaterOSMOS Днепр</p>
+            </div>
+
+            <!-- ИСТОРИЯ ЗАКАЗОВ И СЕРВИС -->
+            <div class="orders-service-card cyber">
+                <h3>Мои заказы и Обслуживание</h3>
+                <div class="service-item">
+                    <div class="service-info">
+                        <strong>WaterOSMOS Mineral + Помпа</strong>
+                        <small>Установлено: 12.08.2026 · Гарантия до 2028</small>
+                    </div>
+                    <span class="service-badge success">Активно</span>
+                </div>
+                <div class="next-replacement-box">
+                    <small>Замена картриджей через:</small>
+                    <strong>142 дня (Февраль 2027)</strong>
+                </div>
+            </div>
+
+            <!-- ПАРТНЕРСКИЙ БЛОК (АГЕНТ) -->
+            <div class="agent-status-card cyber cyber-purple" id="agent-status-card">
+                <div class="status-badge-row">
+                    <span class="status-badge" id="agent-badge-title">Загрузка...</span>
+                    <span class="status-percent" id="agent-percent-rate">0%</span>
+                </div>
+                <h3 style="margin-bottom:4px;">Партнерская программа</h3>
+                <p>Рекомендуйте чистую воду соседям в Днепре и получайте % от каждой установки.</p>
+                
+                <div class="streak-wrapper">
+                    <div class="streak-header">
+                        <small>Квест «ТОП-Лидер» (11+ систем/мес):</small>
+                        <strong id="streak-text">0 / 3 мес</strong>
+                    </div>
+                    <div class="streak-icons" id="streak-icons">
+                        <span class="streak-fire">🔥</span>
+                        <span class="streak-fire">🔥</span>
+                        <span class="streak-fire">🔥</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- БАЛАНС И ВЫПЛАТЫ -->
+            <div class="agent-balance-grid">
+                <div class="balance-box">
+                    <small>В обработке (монтаж):</small>
+                    <strong id="balance-pending">0 грн</strong>
+                </div>
+                <div class="balance-box">
+                    <small>Доступно к выплате:</small>
+                    <strong id="balance-available" style="color:var(--success)">0 грн</strong>
+                </div>
+            </div>
+            <button class="primary-btn wide" onclick="requestPayout()" type="button">
+                Вывести деньги на карту 💳
+            </button>
+
+            <!-- ИНСТРУМЕНТЫ АГЕНТА -->
+            <div class="agent-tools-card cyber">
+                <h3>Ваши инструменты продаж</h3>
+                
+                <div class="promo-box">
+                    <small>Именной промокод для чатов дома/Viber:</small>
+                    <div class="promo-code-input">
+                        <b id="agent-promo-code">...</b>
+                        <button onclick="copyPromo()" type="button">Копировать</button>
+                    </div>
+                </div>
+
+                <div class="share-buttons-grid">
+                    <button class="share-btn viber" onclick="shareViber()" type="button">
+                        Поделиться в Viber
+                    </button>
+                    <button class="share-btn telegram" onclick="shareTelegram()" type="button">
+                        Переслать в Telegram
+                    </button>
+                </div>
+            </div>
+
+            <!-- РУЧНАЯ РЕГИСТРАЦИЯ СОСЕДА -->
+            <div class="manual-lead-card cyber">
+                <h3>Зарегистрировать соседа</h3>
+                <p>Соседка сказала «Тоже хочу»? Заполните данные, и наш менеджер перезвонит ей.</p>
+                <form id="manual-lead-form" onsubmit="submitManualLead(event)">
+                    <div class="form-group">
+                        <input type="text" id="lead-name" placeholder="Имя соседки (например: Тетя Люба)" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="tel" id="lead-phone" placeholder="Телефон (+380...)" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="text" id="lead-address" placeholder="Район / Улица / Дом">
+                    </div>
+                    <button class="primary-btn wide" type="submit">
+                        Передать заявку менеджеру <span>→</span>
+                    </button>
+                </form>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- BOTTOM NAV (5 КНОПОК) -->
+    <nav class="bottom-nav">
+        <button class="nav-item active" data-screen="home" type="button"><span>⌂</span><small>Главная</small></button>
+        <button class="nav-item" data-screen="catalog" type="button"><span>▦</span><small>Каталог</small></button>
+        <button class="nav-item" data-screen="quiz" type="button"><span>⌁</span><small>Подбор</small></button>
+        <button class="nav-item" data-screen="cart" type="button"><span id="nav-cart-icon"></span><small>Заказ</small></button>
+        <button class="nav-item" data-screen="cabinet" type="button"><span>💼</span><small>Кабинет</small></button>
+    </nav>
+</div>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
