@@ -1773,3 +1773,18 @@ button {
     --cyber-border: 2px;
     --cyber-glow: 8px;
 }
+/* ===== Исправления ===== */
+/* фото баннера снова видно */
+.hero.cyber > .hero-bg { position:absolute; z-index:0; }
+.hero.cyber > .hero-overlay { position:absolute; z-index:1; }
+.hero.cyber > .hero-copy { z-index:3; }
+.hero.cyber > .hero-action { z-index:4; }
+/* иконка корзины в нижнем меню */
+.nav-item span svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+.order-form { margin-top:14px; }
+.form-error { color:#ff7b8a; font-size:11px; min-height:16px; }
+.order-text { white-space:pre-wrap; user-select:all; font:12px/1.6 inherit; margin-top:12px; }
+.demo-note { color:var(--muted); font-size:11px; text-align:center; }
+/* фон баннера без надписей, чтобы не спорил с заголовком; неоновая рамка поверх фото */
+.hero .hero-bg { background-image:url("images/hero.webp"); }
+.hero.cyber::before { z-index:2; }

@@ -62,7 +62,8 @@ const benefitsData = {
 let currentBenefit = null;
 let previousScreen = "home";
 
-const tg = window.Telegram.WebApp || null;
+const tg = (window.Telegram && window.Telegram.WebApp) || null;
+const inTelegram = !!(tg && tg.initData);   // SDK есть и в обычном браузере, поэтому проверяем initData
 if (tg) { tg.ready(); }
 
 const CART_ICON = '<svg viewBox="0 0 24 24"><path d="M3 4h2l2.1 10.1a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 1.9-1.4L21 8H6"></path><circle cx="9" cy="20" r="1.2"></circle><circle cx="18" cy="20" r="1.2"></circle></svg>';
@@ -78,7 +79,7 @@ const products = [
         price: 11990, 
         productivity: 280, 
         tank: 8, 
-        image: "images/OS.png", 
+        image: "images/smart.webp", 
         desc: "5-ступенчатая система с помпой высокого давления под жесткую воду Днепра. Забудьте про накипь и хлор.", 
         rating: 4.9, 
         reviews: 112, 
@@ -91,7 +92,7 @@ const products = [
         price: 13990, 
         productivity: 280, 
         tank: 12, 
-        image: "images/hero.png", // Безопасный дефолт
+        image: "images/mineral.webp",
         desc: "6 ступеней очистки + минерализатор. В комплект входит помпа и бак 12 литров. Обогащает воду кальцием и магнием.", 
         rating: 5.0, 
         reviews: 178, 
@@ -104,7 +105,7 @@ const products = [
         price: 15990, 
         productivity: 300, 
         tank: 12, 
-        image: "images/99.png", 
+        image: "images/lux.webp", 
         desc: "Премиальная 7-ступенчатая система с помпой, минерализатором и биокерамикой для структурирования воды.", 
         rating: 5.0, 
         reviews: 84, 
@@ -115,18 +116,36 @@ const products = [
 let cart = [];
 let lastScreen = "home";
 
-// ДАННЫЕ КАБИНЕТА
+// ДАННЫЕ КАБИНЕТА: у каждого пользователя свой промокод, суммы настоящие (пока нет сервера учёта: 0)
+function load(key, def) { try { var v = JSON.parse(localStorage.getItem(key)); return v == null ? def : v; } catch (e) { return def; } }
+function store(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
+
+const tgUser = inTelegram && tg.initDataUnsafe ? tg.initDataUnsafe.user : null;
+let myCode = load("waterosmos_code", "");
+if (tgUser) myCode = "WO-" + Number(tgUser.id).toString(36).toUpperCase();
+else if (!myCode) myCode = "WO-" + Math.random().toString(36).slice(2, 8).toUpperCase();
+store("waterosmos_code", myCode);
+
+// промокод того, кто пригласил (?ref=КОД или startapp в Telegram)
+let refCode = new URLSearchParams(location.search).get("ref") || (inTelegram && tg.initDataUnsafe.start_param) || load("waterosmos_ref", "");
+refCode = String(refCode).slice(0, 30);
+if (refCode === myCode) refCode = "";
+store("waterosmos_ref", refCode);
+
+const demo = new URLSearchParams(location.search).has("demo");
 let agentData = {
-    name: "Анна (Победа)",
-    promoCode: "АННА_ПОБЕДА",
+    name: "Гость",
+    promoCode: myCode,
     status: "basic",
     percentRate: 10,
-    strikeCount: 2,
-    balancePending: 1200,
-    balanceAvailable: 2400
+    strikeCount: demo ? 2 : 0,
+    balancePending: demo ? 1200 : 0,
+    balanceAvailable: demo ? 2400 : 0
 };
 
-try { cart = JSON.parse(localStorage.getItem("waterosmos_cart") || "[]"); } catch(e) { cart = []; }
+const stored = load("waterosmos_cart", []);
+cart = (Array.isArray(stored) ? stored : []).filter(c => c && products.some(p => p.id === c.id) && c.qty > 0);
 
 function startApp() {
     if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("medium");
@@ -168,7 +187,7 @@ function showScreen(name) {
     });
 
     if (name === "home") renderPopular();
-    if (name === "catalog") renderCatalog("all");
+    if (name === "catalog") renderCatalog(document.querySelector("#catalog-tabs .active").dataset.filter);
     if (name === "cart") renderCart();
     if (name === "cabinet") renderCabinet();
 
@@ -180,10 +199,14 @@ function showScreen(name) {
    ЕДИНЫЙ КАБИНЕТ (СКРИПТ)
 ===================================================== */
 function renderCabinet() {
-    const tgUser = tg ? tg.initDataUnsafe?.user : null;
     const userName = tgUser ? tgUser.first_name : agentData.name;
 
     document.getElementById("profile-name").textContent = userName;
+    document.getElementById("demo-note").hidden = !demo;
+    var orders = load("waterosmos_orders", []);
+    document.getElementById("my-orders").innerHTML = orders.length ? orders.map(function (o) {
+        return '<div class="service-item"><div class="service-info"><strong>' + esc(o.title) + '</strong><small>Заявка от ' + esc(o.date) + '</small></div><span class="service-badge success">Отправлена</span></div>';
+    }).join("") : '<div class="service-item"><div class="service-info"><strong>Заказов пока нет</strong><small>Здесь появятся ваши заявки</small></div></div>';
     document.getElementById("agent-promo-code").textContent = agentData.promoCode;
     document.getElementById("balance-pending").textContent = agentData.balancePending + " грн";
     document.getElementById("balance-available").textContent = agentData.balanceAvailable + " грн";
@@ -209,35 +232,71 @@ function renderCabinet() {
     });
 }
 
-function copyPromo() {
-    navigator.clipboard.writeText(agentData.promoCode);
-    if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
-    alert("Промокод скопирован: " + agentData.promoCode);
+function copyText(text, done) {
+    function fallback() {
+        var a = document.createElement("textarea"); a.value = text; document.body.appendChild(a); a.select();
+        var ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+        a.remove(); alert(ok ? done : "Скопируйте вручную: " + text);
+    }
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { alert(done); }, fallback); else fallback();
 }
+function copyPromo() { copyText(agentData.promoCode, "Промокод скопирован: " + agentData.promoCode); }
 
+function refLink() {
+    return location.protocol.indexOf("http") === 0 ? location.origin + location.pathname + "?ref=" + encodeURIComponent(myCode) : "";
+}
+function shareText() {
+    return "Привет! Делюсь контактом по фильтрам воды в Днепре. Назови промокод " + myCode + " при заказе!";
+}
 function shareViber() {
-    const text = encodeURIComponent("Привет! Ставила себе проверенную систему очистки воды WaterOSMOS под ключ в Днепре. Назови промокод " + agentData.promoCode + " — сделают бесплатный монтаж без предоплат!");
-    window.location.href = "viber://forward?text=" + text;
+    window.location.href = "viber://forward?text=" + encodeURIComponent(shareText() + " " + refLink());
 }
-
 function shareTelegram() {
-    const text = encodeURIComponent("Привет! Делюсь контактом по фильтрам воды в Днепре. Назови промокод " + agentData.promoCode + " при заказе!");
-    window.open("https://t.me/share/url?url=&text=" + text, "_blank");
+    window.open("https://t.me/share/url?url=" + encodeURIComponent(refLink()) + "&text=" + encodeURIComponent(shareText()), "_blank");
 }
 
-function submitManualLead(e) {
+/* Отправка заявки. true только если сервер подтвердил приём */
+async function sendRequest(order) {
+    if (!SHOP.orderEndpoint) return false;
+    try {
+        const ctl = new AbortController(); setTimeout(() => ctl.abort(), 12000);
+        const r = await fetch(SHOP.orderEndpoint, { method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ order: order, initData: inTelegram ? tg.initData : "" }), signal: ctl.signal });
+        return r.ok;
+    } catch (e) { return false; }
+}
+/* Если отправить нечем, честно показываем текст и даём переслать самому */
+function manualSend(text) {
+    if (confirm("Заявка ещё НЕ отправлена. Переслать её менеджеру в Telegram?\n\n" + text)) {
+        const url = SHOP.managerTelegram ? "https://t.me/" + SHOP.managerTelegram + "?text=" + encodeURIComponent(text)
+            : "https://t.me/share/url?url=&text=" + encodeURIComponent(text);
+        window.open(url, "_blank");
+    }
+}
+function normPhone(v) {
+    var d = String(v).replace(/[\s()\-]/g, "");
+    if (/^0\d{9}$/.test(d)) d = "+38" + d;
+    if (/^380\d{9}$/.test(d)) d = "+" + d;
+    return /^\+380\d{9}$/.test(d) ? d : null;
+}
+
+async function submitManualLead(e) {
     e.preventDefault();
-    const name = document.getElementById("lead-name").value;
-    const phone = document.getElementById("lead-phone").value;
-    if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
-    alert("Заявка зафиксирована! Менеджер свяжется с " + name + " (" + phone + ").");
-    document.getElementById("manual-lead-form").reset();
+    const name = document.getElementById("lead-name").value.trim();
+    const phone = normPhone(document.getElementById("lead-phone").value);
+    const address = document.getElementById("lead-address").value.trim();
+    if (!phone) return alert("Проверьте телефон: +380XXXXXXXXX или 0XXXXXXXXX");
+    if (await sendRequest({ type: "lead", name: name, phone: phone, address: address, promo: myCode })) {
+        alert("Заявка отправлена менеджеру.");
+        document.getElementById("manual-lead-form").reset();
+    } else manualSend("Рекомендация от " + myCode + "\nИмя: " + name + "\nТелефон: " + phone + "\nАдрес: " + address);
 }
 
-function requestPayout() {
+async function requestPayout() {
     if (agentData.balanceAvailable <= 0) return alert("Нет доступных средств к выплате.");
-    if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("heavy");
-    alert("Заявка на вывод " + agentData.balanceAvailable + " грн отправлена.");
+    if (demo) return alert("Это демо: выплата не отправляется.");
+    if (!(await sendRequest({ type: "payout", promo: myCode }))) manualSend("Запрос выплаты. Промокод " + myCode);
+    else alert("Запрос отправлен менеджеру.");
 }
 
 /* =====================================================
@@ -296,7 +355,7 @@ function renderPopular() {
     for (var i = 0; i < products.length; i++) {
         var p = products[i];
         html += '<article class="product-card cyber" onclick="openProduct(' + p.id + ')">' +
-            '<div class="product-media"><img src="' + p.image + '" onerror="this.onerror=null;this.src=\'images/hero.png\';" alt="' + p.name + '"></div>' +
+            '<div class="product-media"><img src="' + p.image + '" onerror="this.onerror=null;this.src=\'images/hero.webp\';" alt="' + p.name + '"></div>' +
             '<div class="product-body"><span class="tag">' + p.tag + '</span>' +
             '<h3>' + p.name + '</h3>' +
             '<div class="spec-line">' + p.stages + ' ступеней · Помпа включена</div>' +
@@ -317,7 +376,7 @@ function renderCatalog(filter) {
     for (var i = 0; i < filtered.length; i++) {
         var p = filtered[i];
         html += '<article class="catalog-row cyber" onclick="openProduct(' + p.id + ')">' +
-            '<div class="product-media"><img src="' + p.image + '" onerror="this.onerror=null;this.src=\'images/hero.png\';" alt="' + p.name + '"></div>' +
+            '<div class="product-media"><img src="' + p.image + '" onerror="this.onerror=null;this.src=\'images/hero.webp\';" alt="' + p.name + '"></div>' +
             '<div><span class="tag">' + p.tag + '</span><h3>' + p.name + '</h3>' +
             '<p>' + p.stages + ' ступеней · Встроенная Помпа<br>Монтаж под ключ: 0 грн</p>' +
             '<div class="price">' + money(p.price) + '</div></div></article>';
@@ -331,7 +390,7 @@ function openProduct(id) {
 
     var detail = document.getElementById("product-detail");
     detail.innerHTML = '<article class="detail-card cyber">' +
-        '<div class="detail-image"><img src="' + product.image + '" onerror="this.onerror=null;this.src=\'images/hero.png\';" alt="' + product.name + '"></div>' +
+        '<div class="detail-image"><img src="' + product.image + '" onerror="this.onerror=null;this.src=\'images/hero.webp\';" alt="' + product.name + '"></div>' +
         '<div class="detail-content"><span class="tag">' + product.tag + '</span>' +
         '<h1>' + product.name + '</h1>' +
         '<div class="rating">★ ' + product.rating + ' · ' + product.reviews + ' отзывов по Днепру</div>' +
@@ -409,7 +468,7 @@ function renderCart() {
         total += product.price * item.qty;
         qty += item.qty;
 
-        rows += '<article class="cart-row cyber"><div class="cart-thumb"><img src="' + product.image + '" onerror="this.onerror=null;this.src=\'images/hero.png\';"></div>' +
+        rows += '<article class="cart-row cyber"><div class="cart-thumb"><img src="' + product.image + '" onerror="this.onerror=null;this.src=\'images/hero.webp\';"></div>' +
             '<div><h3>' + product.name + '</h3><div class="item-price">' + money(product.price) + '</div>' +
             '<div class="qty"><button onclick="changeQty(' + product.id + ', -1)">−</button>' +
             '<span>' + item.qty + '</span><button onclick="changeQty(' + product.id + ', 1)">+</button></div></div>' +
@@ -420,23 +479,56 @@ function renderCart() {
         '<div class="cart-total cyber"><div class="total-row"><span>Системы: ' + qty + ' шт</span><span>' + money(total) + '</span></div>' +
         '<div class="total-row"><span>Доставка и монтаж по Днепру</span><span style="color:var(--success)">Бесплатно</span></div>' +
         '<div class="total-row final"><span>Итого к оплате при принятии работы</span><strong>' + money(total) + '</strong></div>' +
-        '<button class="primary-btn wide" onclick="checkout()">Вызвать мастера на адрес <span>→</span></button></div>';
+        '<form class="order-form" onsubmit="checkout(event)" oninput="saveContacts(this); this.querySelector(&quot;.form-error&quot;).textContent=&quot;&quot;" novalidate>' +
+        field("name", "text", "Ваше имя") + field("phone", "tel", "Телефон (+380...)") + field("address", "text", "Улица, дом, квартира") + field("promo", "text", "Промокод соседа (если есть)") +
+        '<div class="form-error" id="order-error"></div>' +
+        '<button class="primary-btn wide" type="submit">Вызвать мастера на адрес <span>→</span></button></form></div>';
 }
 
-function checkout() {
+function contacts() { var c = load("waterosmos_contacts", {}); if (!c.promo) c.promo = refCode; return c; }
+function field(name, type, hint) {
+    return '<div class="form-group"><input type="' + type + '" name="' + name + '" placeholder="' + hint + '" aria-label="' + hint + '" value="' + esc(contacts()[name] || "") + '" maxlength="120"></div>';
+}
+function saveContacts(f) {
+    store("waterosmos_contacts", { name: f.elements.name.value, phone: f.elements.phone.value, address: f.elements.address.value, promo: f.elements.promo.value });
+}
+
+async function checkout(e) {
+    e.preventDefault();
     if (cart.length === 0) return;
-    if (tg) {
-        tg.sendData(JSON.stringify({ action: "order", cart: cart, agentPromo: agentData.promoCode }));
-        tg.close();
-    } else {
-        alert("Заказ оформлен! Менеджер перезвонит вам в течение 5 минут.");
+    const f = e.target, err = document.getElementById("order-error"), btn = f.querySelector("[type=submit]");
+    const name = f.elements.name.value.trim(), phone = normPhone(f.elements.phone.value), address = f.elements.address.value.trim();
+    let promo = f.elements.promo.value.trim();
+    if (promo === myCode) promo = "";
+    if (name.length < 2) return err.textContent = "Укажите имя";
+    if (!phone) return err.textContent = "Телефон в формате +380XXXXXXXXX или 0XXXXXXXXX";
+    if (address.length < 5) return err.textContent = "Укажите адрес";
+    err.textContent = "";
+
+    const order = { name, phone, address, promo, floor: quizDone ? (quiz.floor === "high" ? "4+" : "1-3") : "",
+        items: cart.map(c => ({ id: ({ 1: "smart", 2: "mineral", 3: "lux" })[c.id], qty: c.qty })) };
+    const title = cart.map(c => productById(c.id).name + " × " + c.qty).join(", ");
+
+    // Открыто кнопкой клавиатуры бота: initData пустой, но платформа известна. Тогда заказ уходит боту, как раньше
+    const viaKeyboard = !!(tg && tg.platform && tg.platform !== "unknown" && !tg.initData);
+    if (!SHOP.orderEndpoint && tg && (viaKeyboard || SHOP.useSendData)) {
+        tg.sendData(JSON.stringify({ action: "order", cart: cart, agentPromo: promo, name, phone, address }));
+        return;
     }
+    btn.disabled = true;
+    const ok = await sendRequest(order);
+    btn.disabled = false;
+    if (!ok) return manualSend("Заказ: " + title + "\nИмя: " + name + "\nТелефон: " + phone + "\nАдрес: " + address + (promo ? "\nПромокод: " + promo : ""));
+    store("waterosmos_orders", [{ title: title, date: new Date().toLocaleDateString("ru-RU") }].concat(load("waterosmos_orders", [])).slice(0, 10));
+    clearCart();
+    alert("Заказ отправлен! Менеджер перезвонит, чтобы согласовать время.");
 }
 
 /* =====================================================
    QUIZ LOGIC
 ===================================================== */
 var quiz = { floor: "high", people: "3-4", mineral: "yes" };
+var quizDone = false;
 
 document.querySelectorAll(".option").forEach(function(btn) {
     btn.addEventListener("click", function() {
@@ -449,10 +541,12 @@ document.querySelectorAll(".option").forEach(function(btn) {
 });
 
 function finishQuiz() {
-    var product = products[1];
-    if (quiz.mineral === "no") product = products[0];
-    if (quiz.people === "5+") product = products[2];
+    var product = quiz.mineral === "no" ? products[0] : (quiz.people === "5+" ? products[2] : products[1]);
+    quizDone = true;
     openProduct(product.id);
+    var why = quiz.floor === "high" ? "Для высокого этажа: помпа уже в комплекте." : "Помпа в комплекте, мастер проверит напор на месте.";
+    if (quiz.mineral === "no" && quiz.people === "5+") why += " Бак 8 л: если семье мало, посмотрите модели с баком 12 л.";
+    document.querySelector("#product-detail .detail-desc").insertAdjacentHTML("afterend", '<p class="detail-desc">✓ ' + why + '</p>');
 }
 
 /* =====================================================

@@ -2,9 +2,12 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>WaterOSMOS — Чистая вода в Днепре</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="pro.css">
 </head>
 <body>
 
@@ -12,7 +15,7 @@
      FULLSCREEN PROMO (нулевой экран)
 ===================================================== -->
 <section id="screen-promo" class="screen promo-screen active">
-    <div class="promo-bg"></div>
+    <video class="promo-video" src="images/promo.mp4" poster="images/poster.jpg" autoplay muted loop playsinline></video>
     <div class="promo-overlay"></div>
     <div class="promo-content">
         <div class="promo-logo">
@@ -65,7 +68,7 @@
             <div class="eyebrow">WaterOSMOS · ДНЕПР</div>
 
             <section class="hero cyber">
-                <div class="hero-bg"></div>
+                <video class="hero-video" src="images/promo.mp4" poster="images/poster.jpg" autoplay muted loop playsinline></video>
                 <div class="hero-overlay"></div>
                 <div class="hero-copy">
                     <h1>Забудьте про накипь<span> и бутыли</span></h1>
@@ -108,6 +111,15 @@
                 <button class="text-btn" onclick="showScreen('catalog')" type="button">Все →</button>
             </div>
             <div id="popular-products" class="product-scroller"></div>
+
+            <h2 class="pro-h">Как вода становится чистой</h2>
+            <div id="water-path" class="glass"></div>
+            <h2 class="pro-h">Сколько вы тратите на бутыли</h2>
+            <div class="glass calc">
+                <label>Бутылей 19 л в месяц <b id="calc-nv"></b><input id="calc-n" type="range" min="1" max="20" value="6"></label>
+                <label>Цена одной бутыли <b id="calc-pv"></b><input id="calc-p" type="range" min="60" max="250" step="5" value="130"></label>
+                <div class="calc-result"><small>За год на бутыли уходит</small><strong id="calc-year"></strong><span id="calc-back"></span></div>
+            </div>
 
             <!-- TRUST -->
             <div class="trust-strip">
@@ -167,6 +179,7 @@
                     <h1>Подберем систему <span>под ваш район</span></h1>
                     <p>Ответьте на 3 вопроса, чтобы узнать оптимальную комплектацию для вашего дома.</p>
                 </div>
+                <div class="quiz-progress"><i></i><i></i><i></i></div>
                 <div class="quiz-step">
                     <label><span>01</span>Район и этаж в Днепре</label>
                     <div class="option-grid two">
@@ -197,6 +210,7 @@
                         </button>
                     </div>
                 </div>
+                <button id="quiz-back" class="quiz-back" type="button">← Предыдущий вопрос</button>
                 <div class="quiz-notes">
                     <span>✓ Включает бесплатный замер напора мастером</span>
                     <span>✓ Оплата строго после установки</span>
@@ -247,17 +261,7 @@
             <!-- ИСТОРИЯ ЗАКАЗОВ И СЕРВИС -->
             <div class="orders-service-card cyber">
                 <h3>Мои заказы и Обслуживание</h3>
-                <div class="service-item">
-                    <div class="service-info">
-                        <strong>WaterOSMOS Mineral + Помпа</strong>
-                        <small>Установлено: 12.08.2026 · Гарантия до 2028</small>
-                    </div>
-                    <span class="service-badge success">Активно</span>
-                </div>
-                <div class="next-replacement-box">
-                    <small>Замена картриджей через:</small>
-                    <strong>142 дня (Февраль 2027)</strong>
-                </div>
+                <div id="my-orders"></div>
             </div>
 
             <!-- ПАРТНЕРСКИЙ БЛОК (АГЕНТ) -->
@@ -282,7 +286,15 @@
                 </div>
             </div>
 
+            <div class="how glass">
+                <h3>Как вы зарабатываете</h3>
+                <ol><li><b>Поделитесь кодом</b><span>в чате дома, Viber или Telegram</span></li><li><b>Сосед заказывает</b><span>и называет ваш код</span></li><li><b>После монтажа</b><span>вам начисляют процент</span></li></ol>
+                <label>Сколько соседей приведёте за месяц: <b id="earn-nv"></b><input id="earn-n" type="range" min="1" max="15" value="3"></label>
+                <div class="earn"><small>Ваш доход при модели Mineral</small><strong id="earn-sum"></strong></div>
+            </div>
+
             <!-- БАЛАНС И ВЫПЛАТЫ -->
+            <p id="demo-note" class="demo-note" hidden>Демо: цифры для примера</p>
             <div class="agent-balance-grid">
                 <div class="balance-box">
                     <small>В обработке (монтаж):</small>
@@ -353,6 +365,9 @@
 </div>
 
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="config.js"></script>
 <script src="script.js"></script>
+<script src="water.js"></script>
+<script src="pro.js"></script>
 </body>
 </html>
