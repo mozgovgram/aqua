@@ -108,4 +108,20 @@
         if (name === "cabinet") earn();
     };
     show(0);
+
+    /* скрытая кнопка админки: 5 нажатий на аватар в кабинете. Защита от чужих — ключ GitHub внутри админки */
+    function adminButton() {
+        if ($("#admin-btn")) return;
+        const b = document.createElement("button");
+        b.id = "admin-btn"; b.type = "button"; b.className = "primary-btn wide"; b.textContent = "⚙️ Админка: товары и цены";
+        b.style.margin = "0 0 16px";
+        b.onclick = () => { location.href = "admin.html"; };
+        $("#screen-cabinet .profile-avatar").parentElement.after(b);
+    }
+    let taps = 0, tapTimer;
+    $("#screen-cabinet .profile-avatar").addEventListener("click", () => {
+        clearTimeout(tapTimer); tapTimer = setTimeout(() => taps = 0, 1500);
+        if (++taps >= 5) { store("wo_admin_button", true); adminButton(); }
+    });
+    if (load("wo_admin_button", false)) adminButton();
 })();

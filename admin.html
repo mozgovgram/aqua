@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Админка WaterOSMOS</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#050d17;color:#f4f8fc;font:15px/1.5 "Segoe UI",system-ui,sans-serif;padding:16px 16px 100px}
+main{max-width:560px;margin:auto}h1{font-size:24px}
+section{background:#0d1f30;border:1px solid #214363;border-radius:20px;padding:16px;margin-bottom:14px}
+label{display:block;font-size:12px;color:#93a9bf;margin-bottom:10px}
+input,textarea{display:block;width:100%;margin-top:4px;padding:11px;border-radius:11px;border:1px solid #214363;background:#06111f;color:#fff;font:inherit;font-size:16px}
+img{width:110px;height:110px;object-fit:contain;background:#06111f;border-radius:14px}
+button{min-height:48px;padding:0 20px;border:0;border-radius:13px;background:linear-gradient(135deg,#48a9ff,#1677d2);color:#fff;font:600 15px inherit;cursor:pointer}
+button:disabled{opacity:.5}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px;background:#071522;border-top:1px solid #214363;text-align:center}
+.bar button{width:100%;max-width:560px}
+#msg{white-space:pre-line;color:#48d8ff;min-height:22px}
+a{color:#48d8ff}
+</style>
+</head>
+<body>
+<main>
+  <p><a href="index.html" onclick="if(history.length>1){history.back();return false}">← В магазин</a></p>
+  <h1>Админка: товары</h1>
+  <section>
+    <label>Ключ доступа GitHub (вводится один раз, остаётся только в этом браузере)
+      <input id="token" type="password" autocomplete="off"></label>
+    <button id="connect" type="button">Войти</button> <button id="logout" type="button">Забыть ключ</button>
+    <p id="msg" role="status">Введите ключ, чтобы редактировать.</p>
+    <details><summary>Где взять ключ</summary>
+      <p>1. Откройте <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">страницу создания ключа</a> на GitHub.<br>
+      2. Token name: aqua-admin. Expiration: по желанию.<br>
+      3. Repository access: Only select repositories → aqua.<br>
+      4. Permissions → Repository permissions → Contents → Read and write.<br>
+      5. Generate token, скопируйте и вставьте сюда. Никому его не отправляйте.</p>
+    </details>
+  </section>
+  <div id="list"></div>
+</main>
+<div class="bar"><button id="save" type="button" disabled>Сохранить изменения</button></div>
+<script>
+(function () {
+  const API = "https://api.github.com/repos/mozgovgram/aqua/contents/";
+  const $ = id => document.getElementById(id);
+  let token = "", products = [], sha = "", photos = {}, dirty = false;
+  const say = t => $("msg").textContent = t;
+  try { token = localStorage.getItem("wo_admin_token") || ""; } catch (e) {}
+
+  async function gh(path, body) {
+    const r = await fetch(API + path + (body ? "" : "?ref=main"), {
+      method: body ? "PUT" : "GET", cache: "no-store",
+      headers: { Authorization: "Bearer " + token, Accept: "application/vnd.github+json" },
+      body: body ? JSON.stringify(Object.assign({ branch: "main" }, body)) : undefined
+    });
+    if (!r.ok) throw new Error(r.status === 401 ? "Ключ не подходит или истёк." : r.status === 403 || r.status === 404 ? "У ключа нет доступа на запись в репозиторий aqua." : r.status === 409 ? "Файл изменился. Обновите страницу и повторите." : "Ошибка GitHub " + r.status);
+    return r.json();
+  }
+  const b64 = bytes => { let s = ""; bytes.forEach(b => s += String.fromCharCode(b)); return btoa(s); };
+
+  function field(p, key, title, type) {
+    const l = document.createElement("label"); l.textContent = title;
+    const el = document.createElement(type === "area" ? "textarea" : "input");
+    if (type === "area") el.rows = 4; else el.type = type || "text";
+    el.value = p[key];
+    el.oninput = () => { p[key] = type === "number" ? Number(el.value) : el.value.replace(/[<>"]/g, ""); dirty = true; };
+    l.appendChild(el); return l;
+  }
+  function render() {
+    $("list").innerHTML = "";
+    products.forEach(p => {
+      const s = document.createElement("section");
+      const img = document.createElement("img"); img.src = p.image; img.alt = "";
+      const file = document.createElement("label"); file.textContent = "Новое фото";
+      const input = document.createElement("input"); input.type = "file"; input.accept = "image/*";
+      input.onchange = async () => {
+        if (!input.files[0]) return;
+        try {
+          const bmp = await createImageBitmap(input.files[0]), k = Math.min(1, 900 / Math.max(bmp.width, bmp.height));
+          const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+          c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+          const url = c.toDataURL("image/webp", .88);
+          photos[p.id] = url; img.src = url; dirty = true;
+        } catch (e) { say("Не получилось открыть это фото."); }
+      };
+      file.appendChild(input);
+      s.append(img, file, field(p, "name", "Название"), field(p, "price", "Цена, грн", "number"),
+        field(p, "desc", "Описание", "area"), field(p, "tag", "Метка на карточке"), field(p, "tank", "Бак, л", "number"));
+      $("list").appendChild(s);
+    });
+  }
+
+  async function connect() {
+    token = $("token").value.trim() || token;
+    if (!token) return say("Введите ключ.");
+    say("Загружаю…");
+    try {
+      const f = await gh("products.js");
+      const text = new TextDecoder().decode(Uint8Array.from(atob(f.content.replace(/\n/g, "")), c => c.charCodeAt(0)));
+      products = JSON.parse(text.slice(text.indexOf("[", text.indexOf("window.PRODUCTS")), text.lastIndexOf("]") + 1));
+      sha = f.sha; photos = {}; dirty = false;
+      try { localStorage.setItem("wo_admin_token", token); } catch (e) {}
+      $("token").value = ""; render(); $("save").disabled = false;
+      say("Готово. Измените что нужно и нажмите «Сохранить».");
+    } catch (e) { say(e.message); }
+  }
+
+  $("save").onclick = async () => {
+    if (products.some(p => !String(p.name).trim() || !(p.price > 0))) return say("У каждого товара нужны название и цена.");
+    $("save").disabled = true; say("Сохраняю…");
+    try {
+      for (const p of products) {
+        const url = photos[p.id]; if (!url) continue;
+        const ext = url.slice(11, url.indexOf(";")), path = "images/p" + p.id + "-" + Date.now() + "." + ext;
+        await gh(path, { message: "admin: photo", content: url.split(",")[1] });
+        p.image = path; delete photos[p.id];
+      }
+      const text = "// Товары. Меняются через admin.html\nwindow.PRODUCTS = " + JSON.stringify(products, null, 2) + ";\n";
+      const r = await gh("products.js", { message: "admin: products", sha: sha, content: b64(new TextEncoder().encode(text)) });
+      sha = r.content.sha; dirty = false;
+      say("Сохранено. В боте изменения появятся через 1–10 минут.");
+    } catch (e) { say(e.message); }
+    $("save").disabled = false;
+  };
+  $("connect").onclick = connect;
+  $("logout").onclick = () => { try { localStorage.removeItem("wo_admin_token"); } catch (e) {} location.reload(); };
+  addEventListener("beforeunload", e => { if (dirty) e.preventDefault(); });
+  if (token) connect();
+})();
+</script>
+</body>
+</html>
