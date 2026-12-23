@@ -6,7 +6,8 @@ const benefitsData = {
         icon: "⌂",
         title: "Монтаж 0 грн в Днепре",
         heading: "Установка под ключ",
-        image: "images/hero.png",
+        image: "images/b-install.jpg",
+        video: "images/b-install.mp4",
         desc: "Бесплатный выезд мастера в любой район Днепра (Победа, Тополь, Левый берег, Парус, Центр). Монтаж за 1.5 часа.",
         features: [
             { icon: "✓", title: "Бесплатная доставка", desc: "Привезем систему в согласованное время" },
@@ -21,7 +22,8 @@ const benefitsData = {
         icon: "⚡",
         title: "Встроенная Помпа",
         heading: "Решение для высоток",
-        image: "images/Waterbox.webp",
+        image: "images/b-pump.jpg",
+        video: "images/b-pump.mp4",
         desc: "В Днепре на верхних этажах напор часто падает. Наша система с помпой гарантирует стабильный напор чистой воды.",
         features: [
             { icon: "⚡", title: "Работает при слабом напоре", desc: "Даже на 16 этаже" },
@@ -35,7 +37,8 @@ const benefitsData = {
         icon: "◈",
         title: "Чистая вода 99%",
         heading: "Забудьте о накипи",
-        image: "images/n5.png",
+        image: "images/b-water.jpg",
+        video: "images/b-water.mp4",
         desc: "Полностью удаляет соли жесткости, хлор и ржавчину из старых городских труб Днепра.",
         features: [
             { icon: "◈", title: "Чайник без накипи", desc: "Чистый нагревательный элемент" },
@@ -48,7 +51,8 @@ const benefitsData = {
         icon: "✓",
         title: "Оплата по факту",
         heading: "100% Доверие",
-        image: "images/hero.png",
+        image: "images/b-pay.jpg",
+        video: "images/b-pay.mp4",
         desc: "Расчет с мастером исключительно после готовности работы и проверки воды.",
         features: [
             { icon: "✓", title: "Расчет наличными или на карту", desc: "По факту у вас дома" },
@@ -278,6 +282,22 @@ function openBenefit(key) {
     if (data.image) {
         imageEl.style.backgroundImage = 'url("' + data.image + '")';
         imageEl.style.display = "block";
+
+        imageEl.innerHTML = "";
+        if (data.video) {
+            const video = document.createElement("video");
+            video.muted = true;
+            video.loop = true;
+            video.autoplay = true;
+            video.playsInline = true;
+            video.setAttribute("muted", "");
+            video.setAttribute("playsinline", "");
+            video.poster = data.image;
+            video.src = data.video;
+            imageEl.appendChild(video);
+            const playing = video.play();
+            if (playing) playing.catch(function() {});
+        }
     } else {
         imageEl.style.display = "none";
     }

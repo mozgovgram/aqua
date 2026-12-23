@@ -27,6 +27,12 @@
     const paths = ["M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6", "M13 2L4 14h7l-1 8 9-12h-7z", "M12 3s-7 8-7 12a7 7 0 0 0 14 0c0-4-7-12-7-12zM9 15l2 2 4-4", "M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8.500 12l2.5 2.5 4.5-4.5"];
     $$(".benefit-icon").forEach((el, i) => { el.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + paths[i] + '"/></svg>'; });
 
+    /* тексты четырёх карточек */
+    (window.BENEFITS || []).forEach((b, i) => {
+        const el = $$(".benefit")[i];
+        if (el) { $("strong", el).textContent = b.title; $("small", el).textContent = b.text; }
+    });
+
     /* путь воды */
     waterFilm($("#water-path"), 7);
 
