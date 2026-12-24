@@ -132,3 +132,12 @@
     });
     if (load("wo_admin_button", false)) adminButton();
 })();
+
+/* ставим на паузу вращение рамок, которых сейчас не видно */
+(function () {
+    if (!window.IntersectionObserver) return;
+    const io = new IntersectionObserver(list => list.forEach(e => e.target.classList.toggle("offscreen", !e.isIntersecting)));
+    const watch = () => document.querySelectorAll(".cyber").forEach(el => io.observe(el));
+    watch();
+    new MutationObserver(watch).observe(document.body, { childList: true, subtree: true });
+})();

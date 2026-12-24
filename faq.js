@@ -22,7 +22,7 @@
     };
 
     const style = make("style", "", `
-.faq-fab{position:fixed;z-index:60;right:max(14px,calc(50% - 221px));bottom:calc(88px + env(safe-area-inset-bottom));display:none;width:54px;height:54px;padding:0;border:0;border-top:1px solid rgba(255,255,255,.6);border-radius:50%;background:linear-gradient(180deg,#8d74ff,#5a36d6);color:#fff;font-size:24px;box-shadow:0 5px 0 #2a1a78,0 10px 18px rgba(0,0,0,.5)}
+.faq-fab{position:fixed;z-index:60;right:max(14px,calc(50% - 221px));bottom:calc(88px + env(safe-area-inset-bottom));display:none;width:54px;height:54px;padding:0;border:0;border-top:1px solid rgba(255,255,255,.6);border-radius:50%;background:linear-gradient(135deg,#1d5fb8,#5539b8);color:#fff;font-size:24px;box-shadow:0 8px 18px -6px rgba(70,110,255,.8),inset 0 1px 0 rgba(255,255,255,.25)}
 .faq-fab.show{display:block}
 .faq-back{position:fixed;inset:0;z-index:70;display:none;background:rgba(2,8,18,.75);align-items:flex-end;justify-content:center}
 .faq-back.open{display:flex}

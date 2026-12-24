@@ -152,10 +152,69 @@ body{font-family:Onest,Inter,"Segoe UI",sans-serif;background:radial-gradient(60
 .benefit { border-radius: 22px 8px 22px 8px !important; }
 
 /* ===== Лёгкость для слабых телефонов ===== */
-.cyber::after { display: none !important; }              /* размытое вращающееся свечение */
-.cyber:not(.hero)::before { animation: none !important; } /* рамка крутится только у главного блока */
 .bottom-nav { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: #07101f !important; }
 
 /* два отдельных объёмных блока вместо общей подложки */
 .trust-strip { display: grid !important; grid-template-columns: 1fr 1fr; gap: 12px !important; background: none !important; border: 0 !important; box-shadow: none !important; overflow: visible !important; padding: 0 0 10px !important; }
 .trust-strip > div { border: 1px solid rgba(120,170,255,.22) !important; border-radius: 8px 22px 8px 22px !important; background-color: #0f1a33 !important; padding: 14px !important; }
+
+/* ===== Единые правила объёма для всех экранов =====
+   карточки и кнопки выпуклые, поля и строки внутри карточек вдавленные */
+.cyber:not(.hero), .balance-box, .profile-card, .glass {
+    box-shadow: 0 7px 0 #050b17, 0 16px 26px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.18) !important;
+}
+.balance-box { background: linear-gradient(160deg,#1a2a4c,#0c1529) !important; border: 1px solid rgba(120,170,255,.22) !important; border-radius: 8px 22px 8px 22px !important; }
+.profile-card { background: linear-gradient(160deg,#172545,#0c1529) !important; border: 1px solid rgba(120,170,255,.22) !important; }
+
+/* второстепенные кнопки */
+.option, .wf-ctrl button, .qty button, .clear-btn, .back-btn, .quiz-back, .share-btn, .promo-code-input button, .faq-go {
+    border-top: 1px solid rgba(255,255,255,.3) !important;
+    box-shadow: 0 4px 0 #050b17, 0 7px 12px rgba(0,0,0,.4), inset 0 7px 10px rgba(255,255,255,.07) !important;
+    transition: transform .08s;
+}
+.option:active, .wf-ctrl button:active, .qty button:active, .clear-btn:active, .back-btn:active, .share-btn:active, .promo-code-input button:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #050b17, inset 0 3px 8px rgba(0,0,0,.4) !important;
+}
+.option.active { box-shadow: 0 4px 0 #135a86, 0 8px 16px rgba(0,0,0,.45), inset 0 7px 12px rgba(100,220,255,.16) !important; }
+.option-grid { gap: 14px !important; }
+
+/* вдавленные поля и строки */
+input:not([type=range]), .spec-box, .benefit-feature, .promo-code-input, .service-item {
+    box-shadow: inset 0 3px 8px rgba(0,0,0,.6), inset 0 -1px 0 rgba(255,255,255,.1) !important;
+}
+
+/* значки */
+.feature-icon, .benefit-detail-icon, .round-icon, .profile-avatar {
+    border-top: 1px solid rgba(255,255,255,.4);
+    box-shadow: 0 4px 0 #050b17, 0 8px 12px rgba(0,0,0,.45), inset 0 7px 9px rgba(255,255,255,.14) !important;
+}
+
+/* переключатель ступеней остаётся плоским, чтобы не выглядел кубиком */
+.wf-dots button.on { background-image: none !important; box-shadow: none !important; border: 0 !important; text-shadow: none; }
+
+/* место под тени и отступы */
+.product-scroller { padding: 2px 3px 20px !important; gap: 16px !important; }
+.cart-empty .primary-btn { margin-top: 18px; }
+#screen-cabinet .primary-btn.wide { margin-bottom: 16px; }
+#screen-cart:has(.cart-empty) .clear-btn { visibility: hidden; }
+.specs-grid { background: none !important; border: 0 !important; box-shadow: none !important; gap: 8px !important; }
+.spec-box { background: #081122 !important; border-radius: 12px !important; padding-top: 10px; padding-bottom: 10px; }
+/* в горизонтальной ленте тень короче, иначе обрезается в общую полосу */
+.product-scroller .product-card { box-shadow: 0 5px 0 #050b17, 0 8px 10px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.18) !important; }
+
+/* рамки за пределами экрана не крутятся: вид тот же, нагрузка меньше */
+.cyber.offscreen::before, .cyber.offscreen::after { animation-play-state: paused !important; }
+
+/* ===== Синие элементы: спокойный объём ===== */
+.primary-btn, .mini-add, .segmented button.active {
+    background-image: linear-gradient(135deg, #1d5fb8 0%, #2f55c4 50%, #5539b8 100%) !important;
+    border: 1px solid rgba(140,200,255,.32) !important;
+    box-shadow: 0 8px 18px -8px rgba(70,110,255,.75), inset 0 1px 0 rgba(255,255,255,.22) !important;
+    text-shadow: none;
+}
+.primary-btn:active, .mini-add:active { transform: scale(.975) !important; box-shadow: 0 3px 8px -4px rgba(70,110,255,.7), inset 0 2px 8px rgba(0,0,30,.35) !important; }
+.benefit-icon, .brand-mark {
+    border: 1px solid rgba(160,200,255,.3);
+    box-shadow: 0 6px 14px -6px rgba(90,90,255,.7), inset 0 1px 0 rgba(255,255,255,.28) !important;
+}
