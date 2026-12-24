@@ -6,7 +6,8 @@
     if (still) $$("video").forEach(v => { v.removeAttribute("autoplay"); v.pause(); });
 
     /* пузырьки на фоне */
-    if (!still) {
+    const weak = (navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 4;
+    if (!still && !weak) {
         const cv = document.createElement("canvas"); cv.id = "fx"; document.body.appendChild(cv);
         const x = cv.getContext("2d");
         const size = () => { cv.width = innerWidth; cv.height = innerHeight; };

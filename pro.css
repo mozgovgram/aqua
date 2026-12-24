@@ -117,3 +117,41 @@ body{font-family:Onest,Inter,"Segoe UI",sans-serif;background:radial-gradient(60
 .nav-item[data-screen=quiz] span{width:52px;height:52px;margin-top:-30px;justify-content:center;border-radius:19px;background:linear-gradient(145deg,#48a9ff,#8b2cff);color:#fff;font-size:28px;box-shadow:0 8px 24px rgba(90,100,255,.65);border:3px solid #071522}
 .fly{position:fixed;z-index:1000;width:74px;height:74px;object-fit:contain;pointer-events:none;transition:transform .7s cubic-bezier(.5,-.3,.7,1),opacity .7s}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ===== Объём: псевдо-3D кнопки и блоки ===== */
+.primary-btn, .mini-add, .segmented button.active, .wf-dots button.on {
+    background-image: linear-gradient(180deg, #6cc4ff 0%, #2b93ee 48%, #1670cc 100%) !important;
+    border-top: 1px solid rgba(255,255,255,.55) !important;
+    box-shadow: 0 6px 0 #0a3f7a, 0 12px 20px rgba(0,0,0,.45), 0 0 18px rgba(60,170,255,.35), inset 0 -3px 6px rgba(0,30,80,.3) !important;
+    transition: transform .08s;
+    text-shadow: 0 2px 2px rgba(0,30,80,.45);
+}
+.primary-btn:active, .mini-add:active {
+    transform: translateY(5px) !important;
+    box-shadow: 0 1px 0 #0a3f7a, 0 3px 8px rgba(0,0,0,.45), inset 0 3px 8px rgba(0,30,80,.35) !important;
+}
+.benefit, .glass, .trust-strip, .catalog-row, .product-card {
+    box-shadow: 0 7px 0 #050b17, 0 16px 26px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.2), inset 0 -14px 24px rgba(0,0,0,.28) !important;
+}
+.benefit, .glass, .trust-strip {
+    background-image: linear-gradient(160deg, rgba(96,140,220,.22), rgba(20,30,60,.1) 55%, rgba(0,0,0,.25)) !important;
+}
+.benefit { transition: transform .1s; }
+.benefit:active { transform: translateY(5px); }
+.benefit-icon, .brand-mark {
+    border-top: 1px solid rgba(255,255,255,.65);
+    box-shadow: 0 5px 0 #2a1a78, 0 9px 14px rgba(0,0,0,.5), inset 0 8px 10px rgba(255,255,255,.22), inset 0 -6px 10px rgba(30,0,90,.35) !important;
+}
+.icon-btn, .segmented button:not(.active) {
+    border-top: 1px solid rgba(255,255,255,.28) !important;
+    box-shadow: 0 4px 0 #050b17, 0 8px 14px rgba(0,0,0,.4), inset 0 6px 10px rgba(255,255,255,.06) !important;
+}
+.segmented { padding-bottom: 10px; }
+.catalog-list { gap: 22px !important; }
+.bottom-nav, nav { box-shadow: 0 7px 0 #050b17, 0 14px 24px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.2) !important; }
+.benefit { border-radius: 22px 8px 22px 8px !important; }
+
+/* ===== Лёгкость для слабых телефонов ===== */
+.cyber::after { display: none !important; }              /* размытое вращающееся свечение */
+.cyber:not(.hero)::before { animation: none !important; } /* рамка крутится только у главного блока */
+.bottom-nav { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: #07101f !important; }
